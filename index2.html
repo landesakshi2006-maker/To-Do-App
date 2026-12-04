@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <title>Sakshi's Multi-Alarm Talking Clock</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #1e272e;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .clock-box {
+      background: #2f3640;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      text-align: center;
+      width: 360px;
+    }
+    .time-display {
+      font-size: 42px;
+      font-weight: bold;
+      color: #00a8ff;
+      margin: 15px 0;
+      letter-spacing: 2px;
+    }
+    .input-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 15px;
+    }
+    input[type="time"] {
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: none;
+      flex: 1;
+    }
+    button {
+      padding: 10px 15px;
+      font-size: 15px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .set-btn { background-color: #4cd137; color: white; font-weight: bold; }
+    .stop-btn { background-color: #e84118; color: white; width: 100%; margin-top: 10px; }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 15px;
+      text-align: left;
+    }
+    li {
+      background: #353b48;
+      padding: 10px 15px;
+      margin-bottom: 8px;
+      border-radius: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 4px solid #fbc531;
+    }
+    .del-btn {
+      background-color: #e84118;
+      color: white;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+    #status { color: #fbc531; font-size: 14px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+  <div class="clock-box">
+    <h2>⏰ Multi-Alarm Clock</h2>
+    <div class="time-display" id="clock">00:00:00</div>
+    
+    <div class="input-row">
+      <input type="time" id="alarmTime">
+      <button class="set-btn" onclick="addAlarm()">+ Add</button>
+    </div>
+
+    <ul id="alarmList"></ul>
+
+    <button class="stop-btn" onclick="stopSound()">🔕 Aawaj Band Kara</button>
+    <p id="status">Ek kinva anek alarm set kra</p>
+  </div>
+
+  <script>
+    let alarmsList = [];
+    let shevatchaVajlelaMin = "";
+
+    setInterval(function() {
+      let aata = new Date();
+      let tas = String(aata.getHours()).padStart(2, '0');
+      let min = String(aata.getMinutes()).padStart(2, '0');
+      let sec = String(aata.getSeconds()).padStart(2, '0');
+
+      document.getElementById("clock").innerText = tas + ":" + min + ":" + sec;
+
+      let sadhyachiVel = tas + ":" + min;
+
+      // लिस्टमध्ये सध्याची वेळ आहे का ते तपासणे
+      if (alarmsList.includes(sadhyachiVel) && sec === "00" && shevatchaVajlelaMin !== sadhyachiVel) {
+        shevatchaVajlelaMin = sadhyachiVel;
+        bolunSang(tas, min);
+      }
+    }, 1000);
+
+    function addAlarm() {
+      let input = document.getElementById("alarmTime").value;
+      if (input === "") {
+        alert("Krupaya aadhi vel nivada!");
+        return;
+      }
+      if (alarmsList.includes(input)) {
+        alert("Ha alarm aadhi pasun set aahe!");
+        return;
+      }
+
+      alarmsList.push(input);
+      alarmsList.sort(); // वेळेनुसार क्रमाने लावणे
+      renderAlarms();
+    }
+
+    function renderAlarms() {
+      let ul = document.getElementById("alarmList");
+      ul.innerHTML = "";
+
+      alarmsList.forEach(function(vel, index) {
+        let li = document.createElement("li");
+        li.innerHTML = '<span>⏰ ' + vel + '</span> <button class="del-btn" onclick="deleteAlarm(' + index + ')">Delete</button>';
+        ul.appendChild(li);
+      });
+    }
+
+    function deleteAlarm(index) {
+      alarmsList.splice(index, 1);
+      renderAlarms();
+    }
+
+    function bolunSang(tas, min) {
+      document.getElementById("status").innerText = "🔔 ALARM VAJAT AAHE (" + tas + ":" + min + ")";
+      let sandesh = "Sakshi, utha! Ata " + tas + " vajun " + min + " minite zali aahet!";
+      
+      let bolne = new SpeechSynthesisUtterance(sandesh);
+      bolne.lang = "hi-IN";
+      bolne.rate = 0.9;
+      window.speechSynthesis.speak(bolne);
+    }
+
+    function stopSound() {
+      window.speechSynthesis.cancel();
+      document.getElementById("status").innerText = "Aawaj band kela aahe.";
+    }
+  </script>
+
+</body>
+</html>
